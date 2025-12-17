@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匯率轉換器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #c7d2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #1e293b;
+            margin-left: 10px;
+        }
+
+        .icon {
+            width: 32px;
+            height: 32px;
+            color: #4f46e5;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        select {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .result-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .swap-button {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .swap-btn {
+            padding: 12px;
+            background: #e0e7ff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .swap-btn:hover {
+            background: #c7d2fe;
+            transform: rotate(180deg);
+        }
+
+        .rate-display {
+            background: #eef2ff;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .rate-label {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .rate-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4f46e5;
+        }
+
+        .quick-select {
+            margin-top: 20px;
+        }
+
+        .quick-label {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .quick-btn {
+            padding: 10px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+                <h1>匯率轉換器</h1>
+            </div>
+
+            <!-- 來源貨幣 -->
+            <div class="input-group">
+                <label class="label">從</label>
+                <div class="input-row">
+                    <input type="number" id="amount" value="1" step="0.01">
+                    <select id="fromCurrency">
+                        <option value="USD">USD - 美元</option>
+                        <option value="TWD">TWD - 新台幣</option>
+                        <option value="CNY">CNY - 人民幣</option>
+                        <option value="JPY">JPY - 日圓</option>
+                        <option value="EUR">EUR - 歐元</option>
+                        <option value="GBP">GBP - 英鎊</option>
+                        <option value="HKD">HKD - 港幣</option>
+                        <option value="KRW">KRW - 韓元</option>
+                        <option value="SGD">SGD - 新加坡幣</option>
+                        <option value="AUD">AUD - 澳幣</option>
+                        <option value="CAD">CAD - 加拿大幣</option>
+                        <option value="THB">THB - 泰銖</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 交換按鈕 -->
+            <div class="swap-button">
+                <button class="swap-btn" onclick="swapCurrencies()">
+                    <svg width="20" height="20" fill="none" stroke="#4f46e5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 目標貨幣 -->
+            <div class="input-group">
+                <label class="label">到</label>
+                <div class="input-row">
+                    <div class="result-input" id="result">31.50</div>
+                    <select id="toCurrency">
+                        <option value="USD">USD - 美元</option>
+                        <option value="TWD" selected>TWD - 新台幣</option>
+                        <option value="CNY">CNY - 人民幣</option>
+                        <option value="JPY">JPY - 日圓</option>
+                        <option value="EUR">EUR - 歐元</option>
+                        <option value="GBP">GBP - 英鎊</option>
+                        <option value="HKD">HKD - 港幣</option>
+                        <option value="KRW">KRW - 韓元</option>
+                        <option value="SGD">SGD - 新加坡幣</option>
+                        <option value="AUD">AUD - 澳幣</option>
+                        <option value="CAD">CAD - 加拿大幣</option>
+                        <option value="THB">THB - 泰銖</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 匯率顯示 -->
+            <div class="rate-display">
+                <div class="rate-label">匯率</div>
+                <div class="rate-value" id="exchangeRate">1 USD = 31.50 TWD</div>
+            </div>
+
+            <!-- 快速選擇 -->
+            <div class="quick-select">
+                <div class="quick-label">快速選擇</div>
+                <div class="quick-buttons">
+                    <button class="quick-btn" onclick="setAmount(100)">100</button>
+                    <button class="quick-btn" onclick="setAmount(500)">500</button>
+                    <button class="quick-btn" onclick="setAmount(1000)">1000</button>
+                    <button class="quick-btn" onclick="setAmount(5000)">5000</button>
+                </div>
+            </div>
+
+            <div class="disclaimer">
+                * 匯率為參考值,實際交易請以銀行公告為準
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currencies = {
+            USD: { name: '美元', rate: 1 },
+            TWD: { name: '新台幣', rate: 31.5 },
+            CNY: { name: '人民幣', rate: 7.24 },
+            JPY: { name: '日圓', rate: 149.5 },
+            EUR: { name: '歐元', rate: 0.92 },
+            GBP: { name: '英鎊', rate: 0.79 },
+            HKD: { name: '港幣', rate: 7.83 },
+            KRW: { name: '韓元', rate: 1385 },
+            SGD: { name: '新加坡幣', rate: 1.34 },
+            AUD: { name: '澳幣', rate: 1.54 },
+            CAD: { name: '加拿大幣', rate: 1.42 },
+            THB: { name: '泰銖', rate: 34.8 }
+        };
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('zh-TW', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num);
+        }
+
+        function calculateConversion() {
+            const amount = parseFloat(document.getElementById('amount').value) || 0;
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+
+            // 先轉換為美元，再轉換為目標貨幣
+            const amountInUSD = amount / currencies[fromCurrency].rate;
+            const convertedAmount = amountInUSD * currencies[toCurrency].rate;
+
+            // 計算匯率
+            const rate = currencies[toCurrency].rate / currencies[fromCurrency].rate;
+
+            document.getElementById('result').textContent = formatNumber(convertedAmount);
+            document.getElementById('exchangeRate').textContent = 
+                `1 ${fromCurrency} = ${formatNumber(rate)} ${toCurrency}`;
+        }
+
+        function swapCurrencies() {
+            const fromSelect = document.getElementById('fromCurrency');
+            const toSelect = document.getElementById('toCurrency');
+            
+            const temp = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = temp;
+            
+            calculateConversion();
+        }
+
+        function setAmount(value) {
+            document.getElementById('amount').value = value;
+            calculateConversion();
+        }
+
+        // 監聽輸入變化
+        document.getElementById('amount').addEventListener('input', calculateConversion);
+        document.getElementById('fromCurrency').addEventListener('change', calculateConversion);
+        document.getElementById('toCurrency').addEventListener('change', calculateConversion);
+
+        // 初始計算
+        calculateConversion();
+    </script>
+</body>
+</html>
